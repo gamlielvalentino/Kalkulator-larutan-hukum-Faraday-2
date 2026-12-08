@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kalkulator Hukum Faraday 2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#16302b;--muted:#587068;--line:#d3dfda;--acc:#1f6f8b;--ok:#1c7a4d;--err:#b3261e}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1b18;--card:#16272a;--ink:#e4efe9;--muted:#93aaa1;--line:#2a403c;--acc:#5bb3d0;--ok:#5fd09a;--err:#f2837b}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Georgia,serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font:700 1.6rem/1.2 "Trebuchet MS",sans-serif;margin:8px 0 4px}
+h2{font:600 1.05rem "Trebuchet MS",sans-serif;margin:0 0 12px}
+.lead,.note{color:var(--muted)}
+.note{font-size:.88rem}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tabs button{flex:1;padding:10px;font:600 .95rem "Trebuchet MS",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font:600 .88rem "Trebuchet MS",sans-serif;margin-bottom:4px}
+input{width:100%;padding:9px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.go{width:100%;margin-top:14px;padding:11px;font:600 1rem "Trebuchet MS",sans-serif;background:var(--acc);color:#fff;border:0;border-radius:8px;cursor:pointer}
+.out{margin-top:14px;padding:12px;border-radius:8px;background:var(--bg);font:600 1rem "Trebuchet MS",sans-serif;min-height:48px}
+.out.err{color:var(--err)}
+.out small{display:block;font-weight:400;color:var(--muted);margin-top:4px}
+.hidden{display:none}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Kalkulator Hukum Faraday 2</h1>
+  <p class="lead">Hitung massa endapan pada elektrolisis dan bandingkan dua zat yang dialiri muatan sama.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab1" aria-selected="true">Massa dari arus</button>
+    <button role="tab" id="tab2" aria-selected="false">Bandingkan dua zat</button>
+  </div>
+
+  <section id="p1">
+    <h2>Hitung massa endapan</h2>
+    <div class="grid">
+      <div><label for="ar">Ar zat</label><input id="ar" type="number" step="any" value="63.5"></div>
+      <div><label for="n">Valensi (n)</label><input id="n" type="number" step="1" value="2"></div>
+      <div><label for="i">Arus (A)</label><input id="i" type="number" step="any" value="2"></div>
+      <div><label for="t">Waktu (detik)</label><input id="t" type="number" step="any" value="1930"></div>
+    </div>
+    <button class="go" id="go1">Hitung</button>
+    <div class="out" id="out1" aria-live="polite"></div>
+    <p class="note">m = (Ar / n) × (I × t / F)</p>
+  </section>
+
+  <section id="p2" class="hidden">
+    <h2>Hukum Faraday 2: cari massa zat 2</h2>
+    <div class="grid">
+      <div><label for="m1">Massa zat 1 (gram)</label><input id="m1" type="number" step="any" value="4.316"></div>
+      <div></div>
+      <div><label for="ar1">Ar zat 1</label><input id="ar1" type="number" step="any" value="107.9"></div>
+      <div><label for="n1">Valensi zat 1</label><input id="n1" type="number" step="1" value="1"></div>
+      <div><label for="ar2">Ar zat 2</label><input id="ar2" type="number" step="any" value="63.5"></div>
+      <div><label for="n2">Valensi zat 2</label><input id="n2" type="number" step="1" value="2"></div>
+    </div>
+    <button class="go" id="go2">Hitung</button>
+    <div class="out" id="out2" aria-live="polite"></div>
+    <p class="note">m₁ : m₂ = e₁ : e₂, dengan e = Ar / n</p>
+  </section>
+</main>
+
+<script>
+const F = 96500;
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value);
+const fmt = (x, d = 4) => x.toLocaleString("id-ID", {maximumFractionDigits: d});
+
+function tampil(id, html, error) {
+  const el = $(id);
+  el.className = "out" + (error ? " err" : "");
+  el.innerHTML = html;
+}
+
+function pilihTab(k) {
+  $("p1").classList.toggle("hidden", k !== 1);
+  $("p2").classList.toggle("hidden", k !== 2);
+  $("tab1").setAttribute("aria-selected", k === 1);
+  $("tab2").setAttribute("aria-selected", k === 2);
+}
+$("tab1").onclick = () => pilihTab(1);
+$("tab2").onclick = () => pilihTab(2);
+
+$("go1").onclick = () => {
+  const ar = num("ar"), n = num("n"), i = num("i"), t = num("t");
+  if (![ar, n, i, t].every(v => v > 0)) {
+    return tampil("out1", "Isi semua kolom dengan angka lebih dari 0.", true);
+  }
+  const q = i * t, e = ar / n, m = e * q / F;
+  tampil("out1",
+    "Massa endapan = " + fmt(m) + " g" +
+    "<small>Muatan Q = " + fmt(q, 2) + " C, massa ekuivalen e = " + fmt(e, 2) +
+    ", mol elektron = " + fmt(q / F, 5) + "</small>");
+};
+
+$("go2").onclick = () => {
+  const m1 = num("m1"), ar1 = num("ar1"), n1 = num("n1"), ar2 = num("ar2"), n2 = num("n2");
+  if (![m1, ar1, n1, ar2, n2].every(v => v > 0)) {
+    return tampil("out2", "Isi semua kolom dengan angka lebih dari 0.", true);
+  }
+  const e1 = ar1 / n1, e2 = ar2 / n2, m2 = m1 * e2 / e1;
+  tampil("out2",
+    "Massa zat 2 = " + fmt(m2) + " g" +
+    "<small>e₁ = " + fmt(e1, 2) + ", e₂ = " + fmt(e2, 2) +
+    ", m₁/m₂ = " + fmt(m1 / m2) + " = e₁/e₂ = " + fmt(e1 / e2) + "</small>");
+};
+
+$("go1").click();
+$("go2").click();
+</script>
+</body>
+</html>
